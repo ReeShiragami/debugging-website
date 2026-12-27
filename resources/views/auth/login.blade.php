@@ -63,7 +63,7 @@
                 </button>
             </form>
 
-            @if (app()->environment('local'))
+            @if (config('app.demo_login'))
             <div class="pt-2 border-t border-[#E6ECE9]">
                 <p class="text-[10px] font-semibold uppercase tracking-wider text-[#52665E] text-center mb-2">Akses Cepat Demo (Lokal)</p>
                 <div class="grid grid-cols-2 gap-1.5">
@@ -175,7 +175,7 @@
                 </button>
             </form>
 
-            @if (app()->environment('local'))
+            @if (config('app.demo_login'))
             <div class="pt-5 border-t border-[#E6ECE9]">
                 <p class="text-[11px] font-semibold uppercase tracking-wider text-[#52665E] mb-3">Akses Cepat Demo (Mode Lokal)</p>
                 <div class="grid grid-cols-2 gap-2.5">

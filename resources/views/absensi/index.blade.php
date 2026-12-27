@@ -56,7 +56,7 @@
         ] as $st)
         <div class="soft-card rounded-2xl p-3 text-center">
             <p class="text-[11px] font-semibold text-[#52665E]">{{ $st['label'] }}</p>
-            <p class="text-xl font-extrabold tabular-nums {{ $st['tone'] }}">{{ $st['val'] }}</p>
+            <p data-hitung="{{ strtolower($st['label']) }}" class="text-xl font-extrabold tabular-nums {{ $st['tone'] }}">{{ $st['val'] }}</p>
         </div>
         @endforeach
     </div>
@@ -74,48 +74,41 @@
     {{-- Panel Scan Cepat --}}
     <div x-show="tab === 'scan'" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div class="lg:col-span-5 soft-card rounded-2xl p-5 space-y-4">
-            <div class="relative rounded-2xl emerald-hero islamic-pattern h-52 overflow-hidden flex flex-col items-center justify-center text-white p-4">
-                <div class="w-44 h-44 border-2 border-white/40 rounded-2xl relative overflow-hidden flex items-center justify-center">
-                    <i data-lucide="qr-code" class="w-20 h-20 text-white/30"></i>
-                    <div class="absolute inset-x-2 top-2 h-0.5 bg-[#FCF6E8] shadow-[0_0_10px_#C6922D] animate-scan-line"></div>
-                </div>
-                <p class="text-xs text-emerald-100 mt-3">Arahkan USB scanner / ketik kode kartu santri</p>
-            </div>
-
             @if ($user->isPengurus())
-            <form method="POST" action="{{ route('absensi.scan') }}" class="space-y-3">
-                @csrf
-                <input type="hidden" name="tanggal" value="{{ $tanggal }}">
-                <input type="hidden" name="kegiatan_id" value="{{ $kegiatanId }}">
+            <div id="scanner" data-url="{{ route('absensi.scan') }}" class="space-y-3">
+                <div class="rounded-2xl bg-[#172621] overflow-hidden min-h-52 flex flex-col items-center justify-center">
+                    <div id="kamera" class="w-full"></div>
+                    <p id="kamera-info" class="text-sm text-white p-4 text-center">Kamera belum aktif.</p>
+                </div>
                 <div class="flex gap-2">
-                    <input
-                        type="text"
-                        name="kode_kartu"
-                        placeholder="AR-PA-0001-44"
-                        autofocus
-                        required
-                        class="flex-1 rounded-xl border border-[#D6E1DC] bg-[#F8FAF9] px-3.5 py-2.5 text-sm font-mono uppercase focus:border-[#0F5C42] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F5C42]/15"
-                    >
-                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#0F5C42] hover:bg-[#0D543C] text-white text-sm font-bold transition">
-                        Scan
-                    </button>
+                    <button type="button" id="kamera-tombol" class="flex-1 px-4 py-2.5 rounded-xl bg-[#0F5C42] text-white text-sm font-bold">Nyalakan kamera</button>
+                    <select id="kamera-pilih" aria-label="Pilih kamera" class="hidden max-w-[50%] rounded-xl border border-[#D6E1DC] px-2 text-sm"></select>
                 </div>
-            </form>
-            @endif
 
-            @if (session('scan_feedback'))
-                @php $fb = session('scan_feedback'); @endphp
-                <div class="rounded-2xl p-4 border {{ $fb['outcome'] === 'success' ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : ($fb['outcome'] === 'duplicate' || $fb['outcome'] === 'pulang' ? 'bg-amber-50 border-amber-200 text-amber-900' : 'bg-rose-50 border-rose-200 text-rose-900') }}">
-                    <p class="text-xs font-extrabold uppercase tracking-wider">{{ $fb['outcome'] === 'success' ? 'Berhasil' : ($fb['outcome'] === 'duplicate' ? 'Sudah Tercatat' : 'Peringatan') }}</p>
-                    <p class="text-sm font-semibold mt-1">{{ $fb['message'] }}</p>
+                <div id="hasil" role="status" aria-live="assertive" class="hidden rounded-2xl p-4 border-2 text-center">
+                    <p id="hasil-judul" class="text-sm font-bold"></p>
+                    <p id="hasil-nama" class="text-2xl font-extrabold"></p>
+                    <p id="hasil-pesan" class="text-sm mt-1"></p>
                 </div>
+
+                <form method="POST" action="{{ route('absensi.scan') }}" id="scan-form" class="flex gap-2">
+                    @csrf
+                    <input type="hidden" name="tanggal" value="{{ $tanggal }}">
+                    <input type="hidden" name="kegiatan_id" value="{{ $kegiatanId }}">
+                    <input type="text" name="kode_kartu" placeholder="Kode kartu / USB scanner" required autocomplete="off"
+                        class="flex-1 min-w-0 rounded-xl border border-[#D6E1DC] bg-[#F8FAF9] px-3.5 py-2.5 text-sm font-mono uppercase focus:border-[#0F5C42] focus:outline-none">
+                    <button type="submit" class="px-5 py-2.5 rounded-xl border border-[#0F5C42] text-[#0F5C42] text-sm font-bold">Catat</button>
+                </form>
+            </div>
+            @else
+            <p class="text-sm text-[#52665E]">Hanya pengurus yang dapat memindai kartu.</p>
             @endif
         </div>
 
         <div class="lg:col-span-7 soft-card rounded-2xl overflow-hidden">
             <div class="px-5 py-4 border-b border-[#E6ECE9] flex items-center justify-between">
                 <h2 class="text-sm font-bold text-[#172621]">Daftar Kehadiran ({{ $activeKegiatan?->short_nama }})</h2>
-                <span class="text-xs text-[#52665E]">Belum tercatat: <strong class="tabular-nums">{{ $summary['belum'] }}</strong></span>
+                <span class="text-xs text-[#52665E]">Belum tercatat: <strong data-hitung="belum" class="tabular-nums">{{ $summary['belum'] }}</strong></span>
             </div>
             <div class="overflow-x-auto">
                 <table class="w-full text-sm">
@@ -135,12 +128,12 @@
                                 $isPulang = in_array($s->id, $pulangIds, true);
                                 $stLabel = $rec?->status ?? ($isPulang ? 'Pulang' : 'Belum');
                             @endphp
-                            <tr class="hover:bg-[#F8FAF9]/60">
+                            <tr data-santri="{{ $s->id }}" class="hover:bg-[#F8FAF9]/60">
                                 <td class="px-4 py-3 font-semibold text-[#172621]">{{ $s->nama }}</td>
                                 <td class="px-4 py-3 text-[#52665E] tabular-nums">{{ $s->kamar }}</td>
                                 <td class="px-4 py-3 font-mono text-xs text-[#52665E]">{{ $s->kode_kartu }}</td>
-                                <td class="px-4 py-3"><x-badge-status :status="$stLabel" /></td>
-                                <td class="px-4 py-3 text-xs text-[#52665E] tabular-nums">{{ $rec?->waktu_scan ? substr($rec->waktu_scan, 0, 5) : '-' }}</td>
+                                <td data-kolom="status" class="px-4 py-3"><x-badge-status :status="$stLabel" /></td>
+                                <td data-kolom="waktu" class="px-4 py-3 text-xs text-[#52665E] tabular-nums">{{ $rec?->waktu_scan ? substr($rec->waktu_scan, 0, 5) : '-' }}</td>
                             </tr>
                         @endforeach
                     </tbody>

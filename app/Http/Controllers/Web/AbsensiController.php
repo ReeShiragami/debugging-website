@@ -9,6 +9,7 @@ use App\Models\Kegiatan;
 use App\Models\Perpulangan;
 use App\Models\Santri;
 use Carbon\Carbon;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -123,15 +124,26 @@ class AbsensiController extends Controller
         }
 
         $nowTime = now()->format('H:i:s');
-        Absensi::create([
-            'santri_id' => $santri->id,
-            'tanggal' => $data['tanggal'],
-            'kegiatan_id' => $data['kegiatan_id'],
-            'status' => 'Hadir',
-            'waktu_scan' => $nowTime,
-            'metode' => 'scan',
-            'dicatat_oleh' => $user->name,
-        ]);
+        try {
+            Absensi::create([
+                'santri_id' => $santri->id,
+                'tanggal' => $data['tanggal'],
+                'kegiatan_id' => $data['kegiatan_id'],
+                'status' => 'Hadir',
+                'waktu_scan' => $nowTime,
+                'metode' => 'scan',
+                'dicatat_oleh' => $user->name,
+            ]);
+        } catch (UniqueConstraintViolationException) {
+            // Perangkat lain menyimpan santri yang sama sepersekian detik lebih dulu.
+            return $this->scanResponse(
+                $request,
+                'duplicate',
+                "{$santri->nama} sudah tercatat.",
+                $santri->only(['id', 'nama', 'jenjang', 'kamar']),
+                409
+            );
+        }
 
         return $this->scanResponse(
             $request,

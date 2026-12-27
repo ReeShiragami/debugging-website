@@ -65,7 +65,13 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
+    'timezone' => env('APP_TIMEZONE', 'Asia/Jakarta'),
+
+    // Login demo tanpa password. Hanya berlaku bila APP_ENV=local DAN DEMO_LOGIN=true.
+    // Isi * bila diakses lewat tunnel/reverse proxy HTTPS.
+    'trusted_proxies' => env('TRUSTED_PROXIES'),
+
+    'demo_login' => env('APP_ENV') === 'local' && (bool) env('DEMO_LOGIN', false),
 
     /*
     |--------------------------------------------------------------------------

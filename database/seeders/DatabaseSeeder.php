@@ -77,7 +77,10 @@ class DatabaseSeeder extends Seeder
         }
 
         // 4. Akun Demo 5 Peran (GANTI PASSWORD SEBELUM PRODUKSI via .env / manajemen user!)
-        $defaultPassword = env('SEED_DEFAULT_PASSWORD', 'sipar12345');
+        $defaultPassword = env('SEED_DEFAULT_PASSWORD') ?: (app()->environment('local', 'testing') ? 'sipar12345' : null);
+        if (! $defaultPassword) {
+            throw new \RuntimeException('Isi SEED_DEFAULT_PASSWORD di .env sebelum menjalankan seeder di server.');
+        }
         $users = [
             ['username' => 'putra1', 'name' => 'Pengurus Putra 1', 'role' => 'pengurus_putra_1', 'gender_scope' => 'putra', 'can_edit_calendar' => true, 'child_santri_id' => null],
             ['username' => 'putra2', 'name' => 'Pengurus Putra 2', 'role' => 'pengurus_putra_2', 'gender_scope' => 'putra', 'can_edit_calendar' => false, 'child_santri_id' => null],

@@ -39,11 +39,11 @@ class AuthController extends Controller
     }
 
     /**
-     * Masuk cepat untuk demo/pengujian — hanya aktif saat APP_ENV=local.
+     * Masuk cepat untuk demo/pengujian — hanya aktif saat APP_ENV=local dan DEMO_LOGIN=true.
      */
     public function demoLogin(Request $request, string $username): RedirectResponse
     {
-        abort_unless(app()->environment('local'), 404);
+        abort_unless(config('app.demo_login'), 404);
 
         $allowed = ['putra1', 'putra2', 'putri1', 'pengasuh', 'wali.siti'];
         abort_unless(in_array($username, $allowed, true), 404);

@@ -24,3 +24,7 @@ window.siparBeep = function (success = true) {
         // Audio opsional
     }
 };
+
+// Dimuat hanya di halaman yang membutuhkan
+if (document.getElementById('scanner')) import('./scan.js');
+if (document.querySelector('img[data-qr]')) import('./qr-cards.js');

@@ -37,11 +37,7 @@
                     <p class="font-mono text-xs font-bold text-[#0F5C42] pt-1">{{ $s->kode_kartu }}</p>
                 </div>
                 <div class="w-20 h-20 rounded-xl border border-[#E6ECE9] bg-white p-1.5 flex items-center justify-center shrink-0" title="QR Code {{ $s->kode_kartu }}">
-                    <img
-                        src="https://api.qrserver.com/v1/create-qr-code/?size=140x140&data={{ urlencode($s->kode_kartu) }}"
-                        alt="QR {{ $s->kode_kartu }}"
-                        class="w-full h-full object-contain"
-                    />
+                    <img data-qr="{{ $s->kode_kartu }}" alt="QR {{ $s->kode_kartu }}" class="w-full h-full object-contain">
                 </div>
             </div>
         </div>
